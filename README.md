@@ -66,13 +66,32 @@ pnpm dev
 
 > Beacon uses `sql.js` (WASM SQLite) so no Python / Visual Studio Build Tools are required for the database layer.
 
-### Production build
+### Production installer (Windows setup)
+
+Build a Windows **Setup** installer and a portable EXE:
 
 ```bash
+pnpm install
 pnpm dist:win
 ```
 
-Installer output lands in `release/`.
+Artifacts are written to `release/`:
+
+| File | Purpose |
+|------|---------|
+| `Beacon-Setup-1.0.0.exe` | NSIS installer (recommended) |
+| `Beacon-Portable-1.0.0.exe` | Portable app (no install) |
+
+Install with the setup file:
+
+1. Run `release/Beacon-Setup-1.0.0.exe`
+2. Choose install folder (optional)
+3. Finish — desktop + Start Menu shortcuts are created
+4. Launch **Beacon** from the shortcut or Start Menu
+
+Uninstall via Windows **Settings → Apps** or the Start Menu uninstall entry.
+
+> First packaging download may take a few minutes (electron-builder fetches NSIS tools).
 
 ## Privacy
 

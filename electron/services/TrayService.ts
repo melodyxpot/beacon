@@ -79,10 +79,20 @@ export class TrayService {
   }
 
   private createIcon(): Electron.NativeImage {
-    // 16x16 teal circle PNG as template — generated programmatically
-    const size = 16
-    // Minimal valid ICO-like PNG buffer via Electron empty + overlay is hard;
-    // use a data-URL PNG.
+    const candidates = [
+      join(process.resourcesPath, 'icon.png'),
+      join(app.getAppPath(), 'resources', 'icon.png'),
+      join(__dirname, '../../resources/icon.png')
+    ]
+
+    for (const iconPath of candidates) {
+      const image = nativeImage.createFromPath(iconPath)
+      if (!image.isEmpty()) {
+        return image.resize({ width: 16, height: 16 })
+      }
+    }
+
+    // Fallback: tiny teal PNG
     const png = Buffer.from(
       'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhElEQVQ4T2NkYGD4z0ABYBzVMKoBBgYG' +
         'hv///zMwMDAwghhMDIyMjP8ZGRn/MzAw/P///z+I9Z+BgYGRkREsx8DAwMTExAhWzMjIyMTExAjC/xkY' +
@@ -90,16 +100,6 @@ export class TrayService {
         'AAAASUVORK5CYII=',
       'base64'
     )
-
-    let image = nativeImage.createFromBuffer(png)
-    if (image.isEmpty()) {
-      // Fallback: create empty and use app icon path if present
-      const iconPath = join(app.getAppPath(), 'resources', 'icon.png')
-      image = nativeImage.createFromPath(iconPath)
-    }
-    if (image.isEmpty()) {
-      image = nativeImage.createEmpty()
-    }
-    return image.resize({ width: size, height: size })
+    return nativeImage.createFromBuffer(png).resize({ width: 16, height: 16 })
   }
 }
